@@ -15,9 +15,10 @@ export default defineConfig({
     rollupOptions: {
       input: {
         popup: resolve(__dirname, "popup.html"),
+        archive: resolve(__dirname,"archive.html"),
         background: resolve(__dirname, "src/background.ts"),
         content: resolve(__dirname, "src/content.ts"),
-       
+        bridge: resolve(__dirname, "src/bridge.ts"),
       },
 
       output: {

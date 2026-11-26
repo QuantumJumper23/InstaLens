@@ -1,80 +1,88 @@
-
-console.log("INSTA SEARCH IS RUNNINGss");
-
-const originalFetch = window.fetch;
-console.log("FETCH WRAPPER INSTALLED", window.location.href);
-
-window.fetch = async (...args) => {
-    const url = String(args[0]);
-
-  
-
-    const response = await originalFetch(...args);
-         
-
-         if (url.includes("graphql") || url.includes("/api/v1")) {
-        console.log("MATCHED URL:", response.url);
-
-        try {
-            const data = await response.clone().json();
-            const posts = extractPosts(data);
-
-            console.log("EXTRACTED POSTS:", posts);
-        } catch (error) {
-            console.log("Could not extract posts:", error);
-        }
+// if the extension opened this page, leave a note on this tab
+if (window.location.search.includes("insta-search=1")) {//so it only run if opened by extension
+  sessionStorage.setItem("insta-search-on", "1");
+}
+console.log("INSTA SEARCH IS RUNNING");
+function wait(ms:number)
+{
+  return new Promise((arg)=>setTimeout(arg,ms));
+}
+async function autoScroll()
+{
+  await wait(4000);
+  let lastHeight=0;
+  let sameCount=0;
+  while(sameCount<4)
+  {
+    window.scrollBy(0,-300);
+    await wait(300);
+    window.scrollTo(0,document.documentElement.scrollHeight);
+    await wait(2000+Math.random()*2000);
+    const height=document.documentElement.scrollHeight;
+    console.log("page height",height);
+    if(height===lastHeight)
+    {
+      sameCount++;
+    }else{
+      sameCount=0;
+      lastHeight=height;
     }
-
-    return response;
-};
-const originalOpen=XMLHttpRequest.prototype.open;
-const originalSend=XMLHttpRequest.prototype.send;
-//check the url when instagram opens a request
-XMLHttpRequest.prototype.open=function(method,url: string|URL,...otherArguments:any[])
-{
-    (this as any).requestUrl=String(url);
-
-    return (originalOpen.call as any)(this ,method,url,...otherArguments);
+  }
+  console.log("reached the end");
 }
-XMLHttpRequest.prototype.send=function(...argumentToSend:any[])
-{
-    this.addEventListener("load",function(){
-        const url=(this as any).requestUrl;
-       console.log("XHR FINISHED:",url);
-        if(url&&url.includes("api/graphql"))
-        {
-            console.log("instagram request found",url);
-            try{
-                const data=JSON.parse(this.responseText);
-                const posts=extractPosts(data);
-                console.log("Extracted posts:",posts);
-                window.postMessage({type:"insta_posts",posts:posts},window.location.origin);
-
-            }catch(error)
-            {
-                console.log("could not extract posts",error);
-            }
-        }
-    });
-    return originalSend.call(this,argumentToSend[0]);
+if(sessionStorage.getItem("insta-search-on")==="1"){
+  window.addEventListener("load",autoScroll);
 }
-
 function extractPosts(data: any) {
-    const edges =
-        data.data?.xdt_api__v1__feed__user_timeline_graphql_connection?.edges ?? [];
+  const username = window.location.pathname.split("/")[1] || "unknown";
+  const edges =
+    data.data?.xdt_api__v1__feed__user_timeline_graphql_connection?.edges ?? [];
 
-    const posts = [];
-
-    for (const edge of edges) {
-        const post = edge.node;
-
-        posts.push({
-            id: post.id,
-            caption: post.caption?.text || "",
-            date: post.taken_at,
-            url: "https://www.instagram.com/p/" + post.code + "/"
-        });
-    }
-
-    return posts;
+  const posts = [];
+  for (const edge of edges) {
+    const post = edge.node;
+    posts.push({
+      id: post.id,
+      caption: post.caption?.text || "",
+      date: post.taken_at,
+      url: "https://www.instagram.com/p/" + post.code + "/",
+      thumbnail: post.image_versions2?.candidates?.[0]?.url || "",
+      username: username,
+    });
+  }
+  return posts;
 }
+
+// Send posts to bridge.ts (only if there are any)
+function sendPosts(data: any) {
+  if (sessionStorage.getItem("insta-search-on") !== "1") return;
+  const posts = extractPosts(data);
+  if (posts.length > 0) {
+    window.postMessage({ type: "INSTAGRAM_POSTS", posts: posts }, window.location.origin);
+  }
+}
+
+
+// Watch XHR requests
+const originalOpen = XMLHttpRequest.prototype.open;
+const originalSend = XMLHttpRequest.prototype.send;
+
+XMLHttpRequest.prototype.open = function (method: string, url: string | URL, ...rest: any[]) {
+  (this as any).requestUrl = String(url);
+  return (originalOpen as any).call(this, method, url, ...rest);
+};
+
+XMLHttpRequest.prototype.send = function (body?: any) {
+  this.addEventListener("load", () => {
+    const url = (this as any).requestUrl;
+    if (url && url.includes("graphql")) {
+      try {
+        const data = JSON.parse(this.responseText);
+        sendPosts(data);
+      } catch (error) {
+        // ignore
+      }
+    }
+  });
+  return originalSend.call(this, body);
+};

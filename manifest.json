@@ -2,23 +2,28 @@
   "manifest_version": 3,
   "name": "insta-search",
   "version": "0.1",
-  "permissions": ["storage"],
-  "host_permissions": ["*://*.instagram.com/*"],
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": [
+    "*://*.instagram.com/*",
+    "*://*.cdninstagram.com/*",
+    "*://*.fbcdn.net/*"
+  ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "content_scripts": [
     {
       "matches": ["*://*.instagram.com/*"],
       "js": ["content.js"],
-      "run_at": "document_idle",
+      "run_at": "document_start",
       "world": "MAIN"
     },
     {
-    "matches": ["*://*.instagram.com/*"],
-    "js": ["bridge.js"],
-    "run_at": "document_idle",
-    "world": "ISOLATED"
+      "matches": ["*://*.instagram.com/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start",
+      "world": "ISOLATED"
     }
   ],
   "action": {

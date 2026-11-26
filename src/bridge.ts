@@ -1,34 +1,8 @@
-import { addPost } from "./db";
+window.addEventListener("message", (event: MessageEvent) => {
+  if (event.source !== window) return;
+  const msg = event.data;
+  if (msg?.type !== "INSTAGRAM_POSTS") return;
+  if (!Array.isArray(msg.posts) || msg.posts.length === 0) return;
 
-console.log("Bridge is running");
-
-window.addEventListener("message", async (event: MessageEvent) => {
-
-    // Verify message sender
-    if (event.source !== window) return;
-    if (event.origin !== window.location.origin) return;
-
-    const message = event.data;
-
-    // Accept only Instagram post messages
-    if (message.type !== "INSTAGRAM_POSTS") return;
-
-    console.log("Posts received:", message.posts);
-
-    for (const post of message.posts) {
-        try {
-            await addPost({
-                id: post.id,
-                caption: post.caption,
-                date: post.date,
-                url: post.url,
-                image: null
-            });
-
-            console.log("Saved:", post.id);
-
-        } catch (error) {
-            console.error("Save failed:", error);
-        }
-    }
+  chrome.runtime.sendMessage({ type: "SAVE_POSTS", posts: msg.posts });
 });

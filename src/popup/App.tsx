@@ -6,7 +6,7 @@ function App()
     const handleSearch=()=>{
         const username=val.trim();
         if(!username)return;
-        window.open(`https://www.instagram.com/${username}/`, "_blank");
+        window.open(`https://www.instagram.com/${username}/?insta-search=1`, "_blank");
     }
     
 
