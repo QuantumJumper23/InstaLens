@@ -1,3 +1,69 @@
-h1{
-    color: blue;
+body {
+    width: 320px;
+    margin: 0;
+    background: #dededb;
+    color: #262521;
+    font: 14px/1.4 system-ui, sans-serif;
+}
+
+.search-popup {
+    display: grid;
+    gap: 8px;
+    padding: 24px;
+    border-radius: 10px;
+    background: #f0f0ee;
+}
+
+.search-popup-title {
+    margin: 0 0 12px;
+    font: 600 28px/1.15 Georgia, serif;
+    letter-spacing: -0.025em;
+}
+
+.search-popup label {
+    font-weight: 500;
+}
+
+.search-popup-input,
+.search-popup-button {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.search-popup-input {
+    padding: 0 12px;
+    border: 1px solid #918e85;
+    background: #f8f8f7;
+    color: inherit;
+}
+
+.search-popup-input::placeholder {
+    color: #6d6a62;
+    opacity: 1;
+}
+
+.search-popup-button {
+    margin-top: 4px;
+    border: 0;
+    background: #794031;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.search-popup-button:hover {
+    background: #653529;
+}
+
+.search-popup-button:active {
+    background: #512a21;
+}
+
+.search-popup-input:focus-visible,
+.search-popup-button:focus-visible {
+    outline: 2px solid #794031;
+    outline-offset: 3px;
 }

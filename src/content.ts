@@ -1,37 +1,101 @@
+import { catLoader } from "../icons/catLoaded"
 // if the extension opened this page, leave a note on this tab
 if (window.location.search.includes("insta-search=1")) {//so it only run if opened by extension
   sessionStorage.setItem("insta-search-on", "1");
 }
 console.log("INSTA SEARCH IS RUNNING");
-function wait(ms:number)
-{
-  return new Promise((arg)=>setTimeout(arg,ms));
+function wait(ms: number) {
+  return new Promise((arg) => setTimeout(arg, ms));
 }
-async function autoScroll()
-{
+async function autoScroll(isStopped: () => boolean) {
   await wait(4000);
-  let lastHeight=0;
-  let sameCount=0;
-  while(sameCount<4)
-  {
-    window.scrollBy(0,-300);
+  let lastHeight = 0;
+  let sameCount = 0;
+  while (sameCount < 4 && !isStopped()) {
+    window.scrollBy(0, -300);
     await wait(300);
-    window.scrollTo(0,document.documentElement.scrollHeight);
-    await wait(2000+Math.random()*2000);
-    const height=document.documentElement.scrollHeight;
-    console.log("page height",height);
-    if(height===lastHeight)
-    {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await wait(2000 + Math.random() * 2000);
+    const height = document.documentElement.scrollHeight;
+    console.log("page height", height);
+    if (height === lastHeight) {
       sameCount++;
-    }else{
-      sameCount=0;
-      lastHeight=height;
+    } else {
+      sameCount = 0;
+      lastHeight = height;
     }
   }
   console.log("reached the end");
 }
-if(sessionStorage.getItem("insta-search-on")==="1"){
-  window.addEventListener("load",autoScroll);
+if (sessionStorage.getItem("insta-search-on") === "1") {
+  window.addEventListener("load", async () => {
+    const overlay = document.createElement("div");
+    overlay.innerHTML = `
+  <div class="cat-loader-content">
+    <div class="cat-loader-progress">
+      ${catLoader}
+      <p>Collecting posts…</p>
+      <button class="cat-loader-stop">Stop scrolling</button>
+    </div>
+
+    <div class="cat-loader-confirm" hidden>
+      <h2>Keep collecting posts?</h2>
+      <p>If you stop, you’ll need to start over to collect more posts.</p>
+      <button class="cat-loader-yes">Yes, keep going</button>
+      <button class="cat-loader-stop cat-loader-no">No, stop</button>
+    </div>
+  </div>
+`;
+
+    overlay.id = "insta-search-overlay";
+    document.body.append(overlay);
+    let stopped = false;
+    const progress = overlay.querySelector<HTMLElement>(".cat-loader-progress")!;
+    const confirm = overlay.querySelector<HTMLElement>(".cat-loader-confirm")!;
+    const stop = progress.querySelector<HTMLButtonElement>(".cat-loader-stop")!;
+    const yes = confirm.querySelector<HTMLButtonElement>(".cat-loader-yes")!;
+    const no = confirm.querySelector<HTMLButtonElement>(".cat-loader-no")!;
+
+    stop.onclick = () => {
+      progress.hidden = true;
+      confirm.hidden = false;
+      yes.focus();
+    };
+
+    yes.onclick = () => {
+      confirm.hidden = true;
+      progress.hidden = false;
+      stop.focus();
+    };
+
+    no.onclick = () => {
+      stopped = true;
+      no.disabled = true;
+      no.textContent = "Stopping…";
+    };
+    stop.onclick=()=>{
+      progress.hidden=true;
+      confirm.hidden=false;
+      yes.focus();
+    };
+    yes.onclick=()=>{
+      confirm.hidden=true;
+      progress.hidden=false;
+      stop.focus();
+    }
+    no.onclick=()=>{
+      stopped=true;
+      no.disabled=true;
+      no.textContent="Stopping..."; 
+    }
+    try {
+      await autoScroll(() => stopped);
+    }
+    finally {
+      overlay.remove();
+    }
+  });
+
 }
 function extractPosts(data: any) {
   const username = window.location.pathname.split("/")[1] || "unknown";

@@ -8,16 +8,31 @@ function App()
         if(!username)return;
         window.open(`https://www.instagram.com/${username}/?insta-search=1`, "_blank");
     }
+    const openDb=()=>{
+        chrome.tabs.create({ url: chrome.runtime.getURL("archive.html") })
+    }
     
 
     
     return(
         
-        <div className="parent">
-            <h4>Insta Search</h4>
-            <h3>Enter instagram profile username</h3>
-            <input type="text" value={val} onChange={(event)=>setVal(event.target.value)} placeholder="Enter instagram url"/>
-            <button onClick={handleSearch}>Search</button>
+        <div className="search-popup">
+            <h1 className="search-popup-title">Insta Search</h1>
+            <label htmlFor="instagram-username">Instagram username</label>
+            <input
+            id="instagram-username"
+            className="search-popup-input"
+            type="text"
+            value={val}
+            onChange={(event)=>setVal(event.target.value)}
+            placeholder="e.g. cristiano"
+            />
+           <button className="search-popup-button" onClick={handleSearch}>Search
+           </button>
+           <button className="show-database" onClick={openDb} >
+            Show Data
+           </button>
+           
             
         </div>
     );

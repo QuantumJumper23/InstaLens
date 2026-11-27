@@ -1,0 +1,92 @@
+#insta-search-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    backdrop-filter: blur(3px);
+    background: rgb(0 0 0 / 18%);
+}
+
+.loading-cat {
+    width: 140px;
+    height: 110px;
+}
+
+.cat-paw1 {
+    animation: cat-type 0.28s infinite alternate;
+    transform-origin: 65px 75px;
+}
+
+.cat-paw2 {
+    animation: cat-type 0.28s infinite alternate-reverse;
+    transform-origin: 95px 75px;
+}
+
+@keyframes cat-type {
+    to {
+        transform: translateY(-6px) rotate(-5deg);
+    }
+}
+
+.cat-tail {
+    transform-origin: 43px 85px;
+    animation: cat-sway 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes cat-sway {
+    to {
+        transform: rotate(13deg);
+    }
+}
+
+.cat-eyes {
+    animation: cat-blink 4s infinite;
+    transform-origin: 80px 48px;
+}
+
+@keyframes cat-blink {
+    0%, 45%, 49%, 100% {
+        transform: scaleY(1);
+    }
+
+    47% {
+        transform: scaleY(0.08);
+    }
+}
+/*stop scrolling button */
+#insta-search-overlay .cat-loader-stop {
+    pointer-events: auto;
+    background: #b91c1c;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font: 600 14px system-ui, sans-serif;
+    cursor: pointer;
+}
+
+#insta-search-overlay .cat-loader-stop:hover {
+    background: #991b1b;
+}
+
+#insta-search-overlay .cat-loader-stop:active {
+    background: #7f1d1d;
+}
+
+#insta-search-overlay .cat-loader-stop:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+#insta-search-overlay .cat-loader-confirm {
+    padding: 20px 24px;
+    border-radius: 14px;
+    background: #fff;
+    color: #222;
+    text-align: center;
+}
+
+#insta-search-overlay .cat-loader-confirm button {
+    pointer-events: auto;
+}

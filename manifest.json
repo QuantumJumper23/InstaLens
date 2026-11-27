@@ -16,6 +16,7 @@
     {
       "matches": ["*://*.instagram.com/*"],
       "js": ["content.js"],
+      "css": ["icons/catLoader.css"],
       "run_at": "document_start",
       "world": "MAIN"
     },
