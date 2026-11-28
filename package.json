@@ -4,6 +4,7 @@
     "build": "vite build && cp manifest.json dist/manifest.json && cp -r icons dist/"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "react": "^19.0.0",

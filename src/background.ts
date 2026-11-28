@@ -23,7 +23,16 @@ async function savePosts(rawPosts: any[]) {
       image: await downloadImage(p.thumbnail),
     }))
   );
-  await db.posts.bulkPut(posts);
+  await db.transaction("rw", db.posts, async () => {
+    const existingPosts = await db.posts.bulkGet(posts.map(post => post.id));
+    posts.forEach((post, index) => {
+      const existing = existingPosts[index];
+      if (existing?.embedding && existing.caption === post.caption) {
+        post.embedding = existing.embedding;
+      }
+    });
+    await db.posts.bulkPut(posts);
+  });
   console.log("Saved", posts.length, "posts,", posts.filter((p) => p.image).length, "with images");
 }
 chrome.runtime.onMessage.addListener((msg) => {

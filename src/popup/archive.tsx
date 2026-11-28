@@ -1,9 +1,13 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../db";
+import { indexPosts } from "../semantic/indexer";
 import "./archive.css";
 
-// Makes the image address once per picture and frees it afterwards
+indexPosts().catch(error => console.error("Post indexing failed:", error));
+
+const PAGE_SIZE = 60;
+
 function PostImage({ blob }: { blob: Blob | null }) {
     const [src, setSrc] = useState<string | null>(null);
 
@@ -14,24 +18,23 @@ function PostImage({ blob }: { blob: Blob | null }) {
         return () => URL.revokeObjectURL(url);
     }, [blob]);
 
-    if (!src) return <div className="noimage" />;
+    if (!src) return <div className="noimage">No preview</div>;
     return <img src={src} alt="Instagram post" loading="lazy" decoding="async" />;
 }
 
 function Archive() {
     const [order, setOrder] = useState("newest");
-    const [visible, setVisible] = useState(60);
+    const [visible, setVisible] = useState(PAGE_SIZE);
     const [query, setQuery] = useState("");
     const [fromDate, setFromDate] = useState("");
     const [toDate, setToDate] = useState("");
     const [channel, setChannel] = useState("all");
 
-    // handle to the search box, so React does not track every letter
     const inputRef = useRef<HTMLInputElement>(null);
 
     function runSearch() {
         setQuery(inputRef.current?.value ?? "");
-        setVisible(60);
+        setVisible(PAGE_SIZE);
     }
 
     const channels = useLiveQuery(() => db.posts.orderBy("username").uniqueKeys());
@@ -66,105 +69,139 @@ function Archive() {
         return list;
     }, [order, query, fromDate, toDate, channel]);
 
-    if (posts === undefined) {
-        return <p>Loading...</p>;
-    }
+    const activeFilters = [channel !== "all", Boolean(fromDate), Boolean(toDate)]
+        .filter(Boolean).length;
+    const hasSearchOrFilters = query !== "" || activeFilters > 0;
 
     return (
-        <div>
-            <div className="toolbar">
-                <select
-                    value={channel}
-                    onChange={e => {
-                        setChannel(e.target.value);
-                        setVisible(60);
-                    }}
-                >
-                    <option value="all">All accounts</option>
-                    {channels?.map(name => (
-                        <option key={String(name)} value={String(name)}>
-                            {String(name)}
-                        </option>
-                    ))}
-                </select>
+        <main className="archive">
+            <header className="archive-header">
+                <h1>Post archive</h1>
+                <p className="result-count" role="status">
+                    {posts === undefined
+                        ? "Loading posts…"
+                        : `${Math.min(visible, posts.length)} of ${posts.length} ${posts.length === 1 ? "post" : "posts"}`}
+                </p>
+            </header>
 
-                <select
-                    value={order}
-                    onChange={e => {
-                        setOrder(e.target.value);
-                        setVisible(60);
-                    }}
-                >
-                    <option value="newest">Newest first</option>
-                    <option value="oldest">Oldest first</option>
-                </select>
+            <div className="archive-controls">
+                <div className="toolbar">
+                    <form
+                        className="caption-search"
+                        role="search"
+                        onSubmit={e => {
+                            e.preventDefault();
+                            runSearch();
+                        }}
+                    >
+                        <input
+                            type="search"
+                            aria-label="Search captions"
+                            placeholder="Search captions"
+                            ref={inputRef}
+                            onChange={e => {
+                                if (e.currentTarget.value === "") runSearch();
+                            }}
+                        />
+                        <button type="submit">Search</button>
+                    </form>
 
-                <input
-                    placeholder="Search captions"
-                    ref={inputRef}
-                    onKeyDown={e => {
-                        if (e.key === "Enter") runSearch();
-                    }}
-                />
-                <button onClick={runSearch} title="Search">🔍</button>
+                    <select
+                        aria-label="Sort posts"
+                        value={order}
+                        onChange={e => {
+                            setOrder(e.target.value);
+                            setVisible(PAGE_SIZE);
+                        }}
+                    >
+                        <option value="newest">Newest first</option>
+                        <option value="oldest">Oldest first</option>
+                    </select>
+                </div>
 
-                <input
-                    type="date"
-                    value={fromDate}
-                    onChange={e => {
-                        setFromDate(e.target.value);
-                        setVisible(60);
-                    }}
-                />
-                <input
-                    type="date"
-                    value={toDate}
-                    onChange={e => {
-                        setToDate(e.target.value);
-                        setVisible(60);
-                    }}
-                />
+                <details className="archive-filters">
+                    <summary>Filters{activeFilters > 0 && ` (${activeFilters})`}</summary>
+                    <div className="filter-fields">
+                        <label>
+                            Account
+                            <select
+                                value={channel}
+                                onChange={e => {
+                                    setChannel(e.target.value);
+                                    setVisible(PAGE_SIZE);
+                                }}
+                            >
+                                <option value="all">All accounts</option>
+                                {channels?.map(name => (
+                                    <option key={String(name)} value={String(name)}>
+                                        {String(name)}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
 
-                <span>
-                    {Math.min(visible, posts.length)} of {posts.length} posts
-                </span>
+                        <label>
+                            From date
+                            <input
+                                type="date"
+                                value={fromDate}
+                                onChange={e => {
+                                    setFromDate(e.target.value);
+                                    setVisible(PAGE_SIZE);
+                                }}
+                            />
+                        </label>
+
+                        <label>
+                            To date
+                            <input
+                                type="date"
+                                value={toDate}
+                                onChange={e => {
+                                    setToDate(e.target.value);
+                                    setVisible(PAGE_SIZE);
+                                }}
+                            />
+                        </label>
+                    </div>
+                </details>
             </div>
 
-            {posts.length === 0 ? (
-                <p>No matching posts</p>
+            {posts === undefined ? null : posts.length === 0 ? (
+                <p className="empty-state">
+                    {hasSearchOrFilters ? "No posts match your search or filters." : "No saved posts yet."}
+                </p>
             ) : (
                 <>
                     <div className="grid">
                         {posts.slice(0, visible).map(post => (
-                            <div className="card" key={post.id}>
+                            <article className="card" key={post.id}>
                                 <PostImage blob={post.image} />
 
                                 <div className="info">
-                                    <h3>{post.caption}</h3>
-
-                                    <p>
-                                        {new Date(post.date * 1000).toLocaleDateString()}
-                                    </p>
-
-                                    <a href={post.url} target="_blank" rel="noreferrer">
-                                        Open post
-                                    </a>
+                                    <p className="caption">{post.caption}</p>
+                                    <div className="post-meta">
+                                        <span>{new Date(post.date * 1000).toLocaleDateString()}</span>
+                                        <a href={post.url} target="_blank" rel="noreferrer">
+                                            Open post <span aria-hidden="true">↗</span>
+                                        </a>
+                                    </div>
                                 </div>
-                            </div>
+                            </article>
                         ))}
                     </div>
 
                     {visible < posts.length && (
                         <button
                             className="more"
-                            onClick={() => setVisible(prev => prev + 60)}
+                            onClick={() => setVisible(prev => prev + PAGE_SIZE)}
                         >
                             Load more
                         </button>
                     )}
                 </>
             )}
-        </div>
+        </main>
     );
 }
 

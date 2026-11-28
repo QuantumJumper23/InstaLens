@@ -1,4 +1,7 @@
 {
+  "content_security_policy": {
+  "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+},
   "manifest_version": 3,
   "name": "insta-search",
   "version": "0.1",

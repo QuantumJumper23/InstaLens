@@ -7,6 +7,7 @@ export interface Post {
   url: string;
   image: Blob | null;
   username:string;
+  embedding?:number[];
 }
 
 class InstaDatabase extends Dexie {
