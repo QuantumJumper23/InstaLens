@@ -62,6 +62,18 @@ body {
     background: #512a21;
 }
 
+.show-database {
+    background: #386344;
+}
+
+.show-database:hover {
+    background: #2d5238;
+}
+
+.show-database:active {
+    background: #23412c;
+}
+
 .search-popup-input:focus-visible,
 .search-popup-button:focus-visible {
     outline: 2px solid #794031;

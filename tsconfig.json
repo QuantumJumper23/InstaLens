@@ -11,7 +11,8 @@
     "skipLibCheck": true,
     "jsx": "react-jsx",
     "noEmit": true,
-     "noUncheckedSideEffectImports": false
+    "types": ["chrome"],
+    "noUncheckedSideEffectImports": false
   },
   "include": ["src"],
   "exclude": ["node_modules", "dist"]

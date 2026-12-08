@@ -1,6 +1,11 @@
 body {
   margin: 0;
-  background: #f6f7f9;
+  min-height: 100vh;
+  background-color: #f5f1e8;
+  background-image:
+    radial-gradient(circle at 2px 3px, rgb(115 94 62 / 12%) 0.7px, transparent 1px),
+    radial-gradient(circle at 6px 5px, rgb(255 255 255 / 75%) 0.8px, transparent 1.2px);
+  background-size: 9px 11px, 13px 17px;
   color: #202734;
   font: 15px/1.5 system-ui, sans-serif;
 }
@@ -127,12 +132,28 @@ body {
   border-top: 1px solid var(--border);
 }
 
+.account-filter,
 .filter-fields label {
   display: grid;
   gap: 4px;
   min-width: 0;
   color: var(--muted);
   font-size: 13px;
+}
+
+.account-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.archive .delete-account {
+  display: grid;
+  place-items: center;
+  color: #a3352c;
+}
+
+.archive .delete-account:hover {
+  background: #faeeec;
 }
 
 .filter-fields :is(input, select) {
@@ -238,4 +259,59 @@ body {
   .caption-search {
     flex-basis: 100%;
   }
+}
+
+.search-wrapper{
+  display:flex;
+  align-items:center;
+  flex:1;
+  min-width: 0;
+  border:1px solid #dfd9e0;
+  border-radius:8px;
+  background:white;
+  transition:box-shadow 0.3s ease;
+
+}
+.caption-search .search-wrapper input{
+  flex: 1;
+  min-width:0;
+  border:none;
+  outline:none;
+  box-shadow:none;
+  background:transparent
+
+}
+.caption-search .ai-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.caption-search .ai-toggle:hover {
+  background: #edf2ff;
+}
+.search-wrapper.ai-active {/*used other person design code math*/
+    border: 2px solid transparent;
+
+    background:
+        linear-gradient(white, white) padding-box,
+        linear-gradient(
+            90deg,
+            #ff4278,
+            #a855f7,
+            #3b82f6,
+            #22c55e,
+            #facc15
+        ) border-box;
+
+    box-shadow:
+        -4px 0 12px #ff427850,
+         0 0 12px #a855f750,
+         4px 0 12px #3b82f650;
+}
+.caption-search .ai-toggle[aria-pressed="true"] {
+  background: #3458b0;
 }

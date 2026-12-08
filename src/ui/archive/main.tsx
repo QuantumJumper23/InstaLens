@@ -1,7 +1,7 @@
 
 import React from "react";
 import ReactDOM from "react-dom/client";
-import Archive from "./archive"
+import Archive from "./Archive";
 
 ReactDOM.createRoot(
   document.getElementById("root")!

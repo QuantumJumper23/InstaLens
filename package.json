@@ -1,7 +1,7 @@
 {
   "scripts": {
     "dev": "vite",
-    "build": "vite build && cp manifest.json dist/manifest.json && cp -r icons dist/"
+    "build": "vite build && cp manifest.json dist/manifest.json && mkdir -p dist/icons && cp src/ui/overlay/catLoader.css dist/icons/"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
